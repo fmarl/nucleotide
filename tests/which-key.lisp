@@ -175,3 +175,27 @@ returns those watched next, PRESS delivers an event."
                (n::which-key-events wm)))
     (setf (n::wm-active-submap wm) (n::make-submap :keys "Super+Space"))
     (is (search "\"keys\":\"Super+Space\"" (first (n::which-key-events wm))))))
+
+(test (dynamic-descriptions-follow-state-without-reinstalling-bindings :fixture fresh-config)
+  (let ((pointer-focus nil)
+        (wm (make-test-wm)))
+    (n:bind "Super+Space K" n:close-window
+            :description (lambda () (format nil "pointer focus: ~A" (if pointer-focus "on" "off"))))
+    (setf (n::wm-active-submap wm)
+          (n::make-submap :keys "Super+Space"
+                          :entries (cdar (n::chord-entries n::*bindings*))))
+    (is (search "pointer focus: off" (first (n::which-key-events wm))))
+    (setf pointer-focus t)
+    (is (search "pointer focus: on" (first (n::which-key-events wm))))))
+
+(test (broken-dynamic-descriptions-leave-other-entries-usable :fixture fresh-config)
+  (let ((notifications '())
+        (entry (n::make-key-entry "K" (lambda () (error "broken")))))
+    (with-stubs ((n::notify (lambda (&rest args) (push args notifications))))
+      (let ((*error-output* (make-broadcast-stream)))
+        (is (equal "" (n::key-entry-description entry)))
+        (is (equal "" (n::key-entry-description entry)))))
+    (is (= 1 (length notifications)))
+    (is (equal "reload" (n::key-entry-description (n::make-key-entry "C" "reload"))))
+    (with-stubs ((n::notify (lambda (&rest args) (declare (ignore args)))))
+      (is (equal "" (n::key-entry-description (n::make-key-entry "K" (lambda () 42))))))))

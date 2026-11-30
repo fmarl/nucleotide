@@ -90,12 +90,24 @@ shows the window that its workspace's active_window_id names."
                                 :object ("workspaces" . ,(workspaces-json wm)))))
         (json:encode `(:object ("WindowsChanged" :object ("windows" . ,(windows-json wm)))))))
 
+(defun key-entry-description (entry)
+  (let ((label (key-entry-label entry)))
+    (if (functionp label)
+        (or (call-reporting-failure
+             entry (lambda ()
+                     (let ((description (funcall label)))
+                       (check-type description string)
+                       description))
+             nil "which-key description")
+            "")
+        label)))
+
 (defun which-key-bindings (entries)
   (loop :for entry :in entries
         :collect `(:object ("key" . ,(key-entry-key entry))
                            ,(if (key-entry-prefix-p entry)
                                 '("prefix" . :true)
-                                `("description" . ,(key-entry-label entry))))))
+                                `("description" . ,(key-entry-description entry))))))
 
 (defun which-key-events (wm)
   "The pending chord, or else the modifiers which-key shows."
