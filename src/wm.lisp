@@ -11,7 +11,8 @@
     (river-layer-shell-v1 1 wm-layer-shell)
     (river-xkb-bindings-v1 3 wm-xkb)
     (river-input-manager-v1 2 wm-input-manager)
-    (river-libinput-config-v1 2 wm-libinput-config))
+    (river-libinput-config-v1 2 wm-libinput-config)
+    (river-xkb-config-v1 1 wm-xkb-config))
   "The globals we bind: proxy class, highest version we support, and the WM
 accessor that holds the proxy.")
 

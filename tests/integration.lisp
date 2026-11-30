@@ -171,3 +171,11 @@ before the answer, so a broken connection is visible afterwards."
     (with-river
         (in-wm (lambda () (n::exit-session n:*wm*)))
       (is-true (await (lambda () (not (connected-p))))))))
+
+(test keyboard-plumbing-keeps-the-headless-connection
+  (when (skip-without-programs)
+    (with-river
+        (roundtrip)
+      (is-true (in-wm (lambda () (not (null (n::wm-xkb-config n:*wm*))))))
+      (is (null (in-wm (lambda () (n:wm-keyboards n:*wm*)))))
+      (is-true (connected-p)))))

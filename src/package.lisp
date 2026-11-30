@@ -147,6 +147,12 @@ generates protocol bindings from XML.")
    #:rect-y
    #:rect-width
    #:rect-height
+   ;; Keyboards
+   #:keyboard
+   #:wm-keyboards
+   #:keyboard-proxy
+   #:keyboard-layout-index
+   #:keyboard-layout-name
    ;; Windows and workspaces
    #:*wm*
    #:in-wm
