@@ -57,3 +57,11 @@
 
 (test rejects-other-documents
   (signals w::nucleotide-error (w::protocol-forms (xml:parse "<html/>"))))
+
+(test omitted-requests-keep-later-wire-opcodes
+  (let* ((*package* (find-package '#:nucleotide/tests))
+         (forms (w::protocol-forms (xml:parse *protocol*) '("test_thing_v1.get_child")))
+         (requests (remove 'w::define-request forms :key #'first :test-not #'eq)))
+    (is (equal '((w::define-request (test-thing-v1 destroy 0 :destructor t))
+                 (w::define-request (test-thing-v1 newer 2 :since 2)))
+               requests))))

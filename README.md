@@ -36,6 +36,27 @@ The default settings configure `alacritty`, `bemenu` and `waybar`.
 Instead you can set `XKB_DEFAULT_LAYOUT`, `XKB_DEFAULT_VARIANT`
 and `XKB_DEFAULT_OPTIONS` in your environment, as `river` respects these variables.
 
+When River advertises `river_xkb_config_v1`, Nucleotide tracks its keyboards and
+layout reports. `wm-keyboards` returns the keyboard objects; `keyboard-proxy`,
+`keyboard-layout-index` and `keyboard-layout-name` expose each keyboard's River
+proxy, zero-based layout index and layout name. The name may be `nil`. The list
+is empty when the protocol is unavailable or no keyboards are connected.
+
+For example, in the REPL:
+
+```lisp
+(in-wm
+  (format t "~&~S~%"
+          (mapcar (lambda (keyboard)
+                    (list (keyboard-layout-index keyboard)
+                          (keyboard-layout-name keyboard)))
+                  (wm-keyboards *wm*))))
+```
+
+Layout reports update each keyboard's state and request a manage sequence;
+removed keyboards are destroyed and removed from the list. Layout selection,
+commands and bindings can be implemented in the user configuration.
+
 ## Default keybinds
 
 | Keys | Action |
