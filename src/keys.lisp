@@ -197,13 +197,13 @@ matches bindings with the keysyms of the layout."
 (defun prefix-p (a b)
   (and (< (length a) (length b)) (equal a (subseq b 0 (length a)))))
 
-(define-value-type description "a string like \"tiling\""
-  :type (or null string))
+(define-value-type description "a string like \"tiling\" or a function returning a string"
+  :type (or null string function))
 
 (defun set-binding (keys action &key description)
   "Like BIND with an evaluated ACTION. Replaces bindings of the same keys and of
 chords that share their prefix with KEYS. Signals CONFIG-ERROR for unknown keys
-or commands, wrong arguments and a DESCRIPTION that is neither NIL nor a string."
+or commands, wrong arguments and a DESCRIPTION that is neither NIL, a string nor a function."
   (let ((sequence (parse-key-sequence keys))
         (action (normalize-action action)))
     (check-value description 'description)
@@ -218,7 +218,7 @@ or commands, wrong arguments and a DESCRIPTION that is neither NIL nor a string.
 
 (defmacro bind (keys action &key description)
   "Bind KEYS, like \"Super+Q\" or \"Super+Space T\", to ACTION, like (focus :left).
-DESCRIPTION, like \"tiling\", names ACTION for which-key. Signals
+DESCRIPTION, a string or a function returning one, names ACTION for which-key. Signals
 CONFIG-ERROR like SET-BINDING."
   `(set-binding ,keys ',action :description ,description))
 

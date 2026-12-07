@@ -125,6 +125,25 @@ so you can reuse `waybar`'s `niri/workspaces` and `niri/window` modules.
 The `which-key` feature, known to many Emacs users, publishes the possible next
 key presses for the keys pressed so far.
 
+A binding's `:description` can also be a function of no arguments returning a
+string. It is evaluated when which-key publishes the description, so it can
+show current state. For example, this toggle always describes its current value:
+
+```lisp
+(define-command toggle-pointer-focus (wm)
+  (setf *focus-follows-pointer* (not *focus-follows-pointer*))
+  (mark-dirty wm))
+
+(bind "Super+Space F" (toggle-pointer-focus)
+      :description (lambda ()
+                     (format nil "focus follows pointer: ~A"
+                             (if *focus-follows-pointer* "on" "off"))))
+```
+
+The description is evaluated again when which-key publishes its entries; changing
+the setting does not require reinstalling the bindings. A failing description
+reports the error once and leaves that entry's description empty.
+
 Example: If you press `Super+Space`, which starts a key chord, `which-key` publishes
 all keybinds within this chord with their descriptions:
 
