@@ -67,12 +67,14 @@
   `(define-event (,class ,(lispify-keyword (xml:attribute event "name")) ,opcode)
      ,@(mapcar #'event-arg-spec (xml:children-named event "arg"))))
 
-(defun interface-forms (interface)
+(defun interface-forms (interface &optional omit-requests)
   (let* ((wire-name (xml:attribute interface "name"))
          (class (lispify wire-name)))
     (append
      (loop :for request :in (xml:children-named interface "request")
            :for opcode :from 0
+           :unless (member (format nil "~A.~A" wire-name (xml:attribute request "name"))
+                           omit-requests :test #'equal)
            :collect (request-form class request opcode))
      (loop :for event :in (xml:children-named interface "event")
            :for opcode :from 0
@@ -80,7 +82,7 @@
      (loop :for enum :in (xml:children-named interface "enum")
            :append (enum-forms wire-name enum)))))
 
-(defun protocol-forms (root)
+(defun protocol-forms (root &optional omit-requests)
   (unless (string= "protocol" (xml:node-name root))
     (nucleotide-error "not a Wayland protocol: root element is <~A>"
                       (xml:node-name root)))
@@ -90,15 +92,18 @@
                `(define-interface ,(lispify (xml:attribute interface "name"))
                     ,(xml:attribute interface "name")))
              interfaces)
-     (loop :for interface :in interfaces :append (interface-forms interface)))))
+     (loop :for interface :in interfaces :append (interface-forms interface omit-requests)))))
 
-(defun protocol-file-forms (pathname)
-  (protocol-forms (xml:parse (uiop:read-file-string pathname))))
+(defun protocol-file-forms (pathname &optional omit-requests)
+  (protocol-forms (xml:parse (uiop:read-file-string pathname)) omit-requests))
 
-(defmacro define-protocol (file)
+(defmacro define-protocol (file &key omit-requests)
   "Define the classes, requests, events and enum constants of the Wayland
-protocol in protocol/FILE at compile time, named in the current package."
+protocol in protocol/FILE at compile time, named in the current package.
+OMIT-REQUESTS names interface.request pairs to leave undefined without changing
+wire opcodes, for requests the client cannot send yet."
   `(progn
      ,@(protocol-file-forms
         (merge-pathnames file (asdf:system-relative-pathname
-                               "nucleotide" "protocol/")))))
+                               "nucleotide" "protocol/"))
+        omit-requests)))
